@@ -984,3 +984,6 @@ body { font: 400 1.125rem/1.7 var(--f-text); }
 .consent__ok:hover, .consent__ok:focus-visible { background: var(--porcelain); color: var(--ink); }
 .consent__ok:focus-visible, .consent .link:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 @media (min-width: 960px) { .consent { inset: auto auto 24px 24px; max-width: 440px; padding: 20px 22px; box-shadow: 0 12px 36px rgba(28, 26, 25, .32); } }
+
+/* spam trap field in the course form, invisible to people */
+.hp { position: absolute !important; inset-inline-start: -9999px; width: 1px; height: 1px; overflow: hidden; }

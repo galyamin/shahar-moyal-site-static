@@ -278,12 +278,27 @@
     paint();
   }
 
-  /* fit call form goes to WhatsApp */
+  /* fit call form: emails the lead to Shahar (lead.php) and opens a ready WhatsApp message */
   const lead = $("[data-lead]");
+  const t0 = Date.now();
   lead?.addEventListener("submit", (e) => {
     e.preventDefault();
     const d = new FormData(lead);
-    const txt = `היי שחר, ראיתי את הקורסים באתר ואשמח לתאם שיחת התאמה.\nשם: ${d.get("name")}\nהשלב שלי היום: ${d.get("where")}\nהזמן שנוח לי ללמוד: ${d.get("when")}`;
+    const phone = String(d.get("phone") || "").replace(/[^\d+]/g, "");
+    const tel = lead.querySelector('[name="phone"]');
+    if (!/^(\+?972|0)5\d{8}$|^0[2-9]\d{7,8}$/.test(phone)) {
+      tel.setCustomValidity("צריך מספר טלפון תקין, למשל 050-1234567");
+      tel.reportValidity();
+      tel.addEventListener("input", () => tel.setCustomValidity(""), { once: true });
+      return;
+    }
+    d.set("t", String(Date.now() - t0));
+    try { fetch("lead.php", { method: "POST", body: d, keepalive: true, credentials: "same-origin" }).catch(() => {}); } catch (_) {}
+    const txt = `היי שחר, ראיתי את הקורסים באתר ואשמח לתאם שיחת התאמה.
+שם: ${d.get("name")}
+טלפון: ${d.get("phone")}
+השלב שלי היום: ${d.get("where")}
+הזמן שנוח לי ללמוד: ${d.get("when")}`;
     window.open(WA + encodeURIComponent(txt), "_blank", "noopener");
   });
 })();
