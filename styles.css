@@ -986,4 +986,4 @@ body { font: 400 1.125rem/1.7 var(--f-text); }
 @media (min-width: 960px) { .consent { inset: auto auto 24px 24px; max-width: 440px; padding: 20px 22px; box-shadow: 0 12px 36px rgba(28, 26, 25, .32); } }
 
 /* spam trap field in the course form, invisible to people */
-.hp { position: absolute !important; inset-inline-start: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.hp { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; opacity: 0; pointer-events: none; }
