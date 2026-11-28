@@ -9,7 +9,6 @@ header('Cache-Control: no-store');
 
 const TO = 'Shaharmoyal25@gmail.com';
 const WHERE = ['מתחילה מאפס', 'כבר עובדת בלק ג׳ל', 'כבר בונה', 'רוצה להוסיף פדיקור'];
-const WHEN = ['בבוקר', 'בערב', 'בשישי'];
 
 function out($code, $ok) { http_response_code($code); echo json_encode(['ok' => $ok]); exit; }
 
@@ -31,9 +30,8 @@ $clean = function ($v, $max) {
 $name  = $clean($_POST['name'] ?? '', 80);
 $phone = preg_replace('/[^\d+]/', '', (string)($_POST['phone'] ?? ''));
 $where = (string)($_POST['where'] ?? '');
-$when  = (string)($_POST['when'] ?? '');
 if (mb_strlen($name) < 2 || !preg_match('/^(\+?972|0)5\d{8}$|^0[2-9]\d{7,8}$/', $phone)
-    || !in_array($where, WHERE, true) || !in_array($when, WHEN, true)) out(422, false);
+    || !in_array($where, WHERE, true)) out(422, false);
 
 // rate limit: 5 leads per address per hour
 $ip = $_SERVER['REMOTE_ADDR'] ?? '';
@@ -56,8 +54,7 @@ $tel = preg_replace('/^(\+?972)/', '0', $phone);
 $body = "פנייה חדשה מטופס הקורסים באתר\n\n"
       . "שם: $name\n"
       . "טלפון: $tel\n"
-      . "איפה היא היום: $where\n"
-      . "זמן נוח ללמוד: $when\n\n"
+      . "איפה היא היום: $where\n\n"
       . "נשלח בתאריך $at\n"
       . "הפונה התבקשה לשלוח גם הודעת וואטסאפ, ייתכן שכבר קיבלת אותה.\n";
 

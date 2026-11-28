@@ -209,30 +209,30 @@
       "Pure Pedicure": "פדיקור קוסמטי וטיפולי: היגיינה ועיקור, ציפורן חודרנית, יבלות וציפורניים עבות, ומה שולחים לרופא. 5 מפגשים, וציוד פדיקור במתנה.",
     };
     const WHERE = { new: "אין לי ניסיון, אני מתחילה מההתחלה", pro: "יש לי ניסיון בתחום, ואני רוצה להשתפר", pedi: "יש לי ניסיון בתחום, ואני רוצה להוסיף פדיקור" };
-    const steps = { s1: $('[data-step="1"]', form), n: $('[data-step="2new"]', form), p: $('[data-step="2pro"]', form), s3: $('[data-step="3"]', form) };
+    const steps = { s1: $('[data-step="1"]', form), n: $('[data-step="2new"]', form), p: $('[data-step="2pro"]', form) };
     const res = $("[data-result]", form), back = $("[data-back]", form), dots = $$(".dots li", form);
     let path = [], state = {}, started = false; /* no focus on load: focusing would scroll the page down to the finder */
     const go = (el, push = true) => {
       [...Object.values(steps), res].forEach((x) => (x.hidden = x !== el));
       if (el !== res) { if (push) path.push(el); $$("input", el).forEach((i) => (i.checked = false)); }
       back.hidden = path.length <= 1 && el !== res;
-      const n = el === steps.s1 ? 1 : el === steps.s3 ? 3 : el === res ? 3 : 2;
+      const n = el === steps.s1 ? 1 : 2;
       dots.forEach((d, i) => d.classList.toggle("is-on", i < n));
       if (started) (el === res ? $("[data-result-name]", form) : $("legend", el))?.focus?.({ preventScroll: true });
     };
     form.addEventListener("change", (e) => {
       const i = e.target; if (i.type !== "radio") return;
       state[i.name] = i.value;
-      if (i.name === "where") { if (i.value === "pedi") { state.goal = "Pure Pedicure"; go(steps.s3); } else go(i.value === "new" ? steps.n : steps.p); }
-      else if (i.name === "goal") go(steps.s3);
-      else if (i.name === "when") {
-        $("[data-result-name]", form).textContent = state.goal;
-        $("[data-result-why]", form).textContent = RES[state.goal];
-        $("[data-result-wa]", form).href = WA + encodeURIComponent(`היי שחר, מילאתי את השאלון באתר.\n${WHERE[state.where]}.\nהמסלול שהתאים לי: ${state.goal}.\nנוח לי ללמוד ${state.when}.\nאשמח שנתאם שיחת התאמה.`);
-        $("[data-result-syl]", form).href = "#" + state.goal.toLowerCase().replace(/ /g, "-");
-        go(res);
-      }
+      if (i.name === "where") { if (i.value === "pedi") { state.goal = "Pure Pedicure"; finish(); } else go(i.value === "new" ? steps.n : steps.p); }
+      else if (i.name === "goal") finish();
     });
+    function finish() {
+      $("[data-result-name]", form).textContent = state.goal;
+      $("[data-result-why]", form).textContent = RES[state.goal];
+      $("[data-result-wa]", form).href = WA + encodeURIComponent(`היי שחר, מילאתי את השאלון באתר.\n${WHERE[state.where]}.\nהמסלול שהתאים לי: ${state.goal}.\nאשמח שנתאם שיחת התאמה.`);
+      $("[data-result-syl]", form).href = "#" + state.goal.toLowerCase().replace(/ /g, "-");
+      go(res);
+    }
     back.addEventListener("click", () => { if (!res.hidden) return go(path[path.length - 1], false); path.pop(); go(path[path.length - 1], false); });
     $("[data-restart]", form).addEventListener("click", () => { path = []; state = {}; go(steps.s1); });
     form.addEventListener("submit", (e) => e.preventDefault());
@@ -297,8 +297,7 @@
     const txt = `היי שחר, ראיתי את הקורסים באתר ואשמח לתאם שיחת התאמה.
 שם: ${d.get("name")}
 טלפון: ${d.get("phone")}
-השלב שלי היום: ${d.get("where")}
-הזמן שנוח לי ללמוד: ${d.get("when")}`;
+השלב שלי היום: ${d.get("where")}`;
     window.open(WA + encodeURIComponent(txt), "_blank", "noopener");
   });
 })();
