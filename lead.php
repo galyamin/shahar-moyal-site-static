@@ -1,7 +1,7 @@
 <?php
 // Course fit form: sends the lead to Shahar by email (WhatsApp still opens in the browser).
-// SMTP settings live outside the repo, in mail-config.php one level above the site folder
-// (or .mail-config.php next to this file). Nothing is stored on the server.
+// SMTP settings live outside the repo and the web root, in ~/mail-config.php of the site user
+// (returns ['host','port','secure','user','pass','from','from_name']). Nothing is stored on the server.
 
 header('Content-Type: application/json; charset=utf-8');
 header('X-Robots-Tag: noindex');
@@ -44,7 +44,8 @@ $hits[] = time();
 @file_put_contents($rl, implode(',', $hits), LOCK_EX);
 
 $cfg = null;
-foreach ([dirname(__DIR__) . '/mail-config.php', __DIR__ . '/.mail-config.php'] as $f) {
+$home = function_exists('posix_getpwuid') ? (posix_getpwuid(posix_geteuid())['dir'] ?? '') : '';
+foreach ([$home . '/mail-config.php', dirname(__DIR__) . '/mail-config.php', __DIR__ . '/.mail-config.php'] as $f) {
     if (is_file($f)) { $cfg = include $f; break; }
 }
 if (!is_array($cfg) || empty($cfg['host'])) out(503, false);
