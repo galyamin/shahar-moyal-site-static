@@ -1006,6 +1006,6 @@ body { font: 400 1.125rem/1.7 var(--f-text); }
 .ncard__facts li { display: flex; align-items: center; gap: 8px; }
 .ncard__facts .ico { width: 18px; height: 18px; flex: none; opacity: .85; }
 .ncard__meta .price { margin: 0; display: grid; justify-items: end; gap: 4px; line-height: 1; }
-.ncard__meta .price .was { margin-inline-start: 0; font-size: .6em; }
+.ncard__meta .price .was { margin-inline-start: 0; font-size: .72em; }
 /* phone: the hero keeps only the headline, text and buttons so the film shows; address and hours are further down (Gal, 29/11) */
 @media (max-width: 859px) { .hero__meta { display: none; } }
