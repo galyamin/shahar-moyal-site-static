@@ -1010,12 +1010,17 @@ body { font: 400 1.125rem/1.7 var(--f-text); }
 /* phone: the hero keeps only the headline, text and buttons so the film shows; address and hours are further down (Gal, 29/11) */
 @media (max-width: 859px) { .hero__meta { display: none; } }
 
-/* home: real student messages as screenshots (Gal, 29/11) */
-.shots { display: grid; gap: clamp(28px, 4vw, 64px); align-items: center; justify-items: center; }
-@media (min-width: 900px) { .shots { grid-template-columns: minmax(0, 440px) minmax(0, 520px); justify-content: center; } }
-.shots figure { margin: 0; width: 100%; }
-.shots__story { max-width: 440px; background: #fff; padding: 10px; box-shadow: 0 18px 48px rgba(28, 26, 25, .14); }
-.shots__story img, .shots__msg img { display: block; width: 100%; height: auto; }
-.shots__msg { max-width: 520px; display: grid; gap: 22px; }
-.shots__msg img { border-radius: 18px; background: #fff; box-shadow: 0 12px 32px rgba(28, 26, 25, .12); }
-.shots__msg figcaption { font: 300 clamp(1.5rem, 2.6vw, 2.125rem)/1.3 var(--f-display); color: var(--ink); text-align: center; }
+/* home: student messages carousel, fed by assets/reviews (Gal, 29/11) */
+.revs { position: relative; display: grid; gap: 18px; }
+.revs__track { display: flex; align-items: center; justify-content: safe center; gap: clamp(14px, 2vw, 24px); overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; padding: 8px 4px 28px; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); overscroll-behavior-x: contain; }
+.revs__track::-webkit-scrollbar { display: none; }
+.revs__track:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+.revs__slide { flex: none; margin: 0; scroll-snap-align: center; background: #fff; padding: 8px; box-shadow: 0 14px 36px rgba(28, 26, 25, .12); width: clamp(260px, 78vw, 380px); align-self: center; }
+.revs__slide img { display: block; width: 100%; height: auto; }
+.revs__nav { display: flex; gap: 10px; justify-content: center; }
+.revs__btn { width: 48px; height: 48px; display: grid; place-items: center; border: 1px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer; transition: background .2s, color .2s; }
+.revs__btn:hover, .revs__btn:focus-visible { background: var(--ink); color: #fff; }
+.revs__btn .ico { width: 20px; height: 20px; }
+.revs__btn[data-revs-prev] .ico { transform: scaleX(-1); }
+.revs__btn:disabled { opacity: .35; cursor: default; background: transparent; color: var(--ink); }
+.revs--one .revs__nav { display: none; }

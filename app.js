@@ -301,3 +301,37 @@
     window.open(WA + encodeURIComponent(txt), "_blank", "noopener");
   });
 })();
+
+/* Student messages carousel: buttons scroll one slide; the list refreshes from reviews.php so new images in assets/reviews appear on their own. */
+(() => {
+  const root = document.querySelector("[data-revs]");
+  if (!root) return;
+  const track = root.querySelector(".revs__track");
+  const prev = root.querySelector("[data-revs-prev]"), next = root.querySelector("[data-revs-next]");
+  const slides = () => [...track.querySelectorAll(".revs__slide")];
+  const sync = () => {
+    const max = track.scrollWidth - track.clientWidth;
+    const x = Math.abs(track.scrollLeft);
+    prev.disabled = x < 4;
+    next.disabled = x > max - 4;
+    root.classList.toggle("revs--one", max < 4);
+  };
+  const step = (dir) => {
+    const w = (slides()[0]?.getBoundingClientRect().width || 300) + 20;
+    const rtl = getComputedStyle(track).direction === "rtl";
+    track.scrollBy({ left: (rtl ? -1 : 1) * dir * w, behavior: "smooth" });
+  };
+  next.addEventListener("click", () => step(1));
+  prev.addEventListener("click", () => step(-1));
+  track.addEventListener("scroll", () => requestAnimationFrame(sync), { passive: true });
+  addEventListener("resize", sync);
+  track.addEventListener("load", sync, true);
+  sync();
+  fetch("reviews.php", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(list => {
+    if (!Array.isArray(list) || !list.length) return;
+    const now = slides().map(s => s.querySelector("img").getAttribute("src"));
+    if (now.join() === list.map(i => i.src).join()) return;
+    track.innerHTML = list.map(i => `<figure class="revs__slide"><img src="${i.src}" width="${i.w}" height="${i.h}" alt="צילום מסך של הודעה מתלמידה של שחר" loading="lazy" decoding="async"></figure>`).join("");
+    sync();
+  }).catch(() => {});
+})();
