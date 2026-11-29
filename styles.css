@@ -1051,3 +1051,17 @@ body { font: 400 1.125rem/1.7 var(--f-text); }
 .revs__open:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .revs__open img { margin-block: 0; }
 .lb__fig img { align-self: center; }
+/* home course cards: reserving a place is the main action, a bright pill with a soft light sweep */
+.ncard .go { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ncard .go .btn { width: 100%; }
+.btn--reserve { position: relative; overflow: hidden; isolation: isolate; order: -1; background: var(--on-dark); border-color: var(--on-dark); color: var(--ink); font-weight: 600; box-shadow: 0 6px 22px rgba(0,0,0,.28); }
+.btn--reserve svg { width: 20px; height: 20px; flex: none; }
+.btn--reserve::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.85) 50%, transparent 65%); transform: translateX(-120%); animation: reserveShine 4.5s ease-in-out infinite; }
+.btn--reserve:hover, .btn--reserve:focus-visible { background: #fff; border-color: #fff; color: var(--ink); transform: translateY(-2px); box-shadow: 0 10px 28px rgba(0,0,0,.35); }
+.btn--reserve:focus-visible { outline: 2px solid var(--on-dark); outline-offset: 3px; }
+@keyframes reserveShine { 0%, 62% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+@media (prefers-reduced-motion: reduce) { .btn--reserve::after { animation: none; } }
+@media (max-width: 559px) { .ncard .go { grid-template-columns: 1fr; } }
+.ncard .go .btn { white-space: nowrap; padding-inline: 16px; }
+.ncard .go .btn--light { background: transparent; border-color: rgba(247,241,232,.45); color: var(--on-dark); }
+.ncard .go .btn--light:hover, .ncard .go .btn--light:focus-visible { background: rgba(247,241,232,.1); border-color: var(--on-dark); color: var(--on-dark); }
