@@ -302,36 +302,37 @@
   });
 })();
 
-/* Student messages carousel: buttons scroll one slide; the list refreshes from reviews.php so new images in assets/reviews appear on their own. */
+/* Student messages in the phone: arrows, dots and swipe move one message; the list refreshes from reviews.php so new images in assets/reviews appear on their own. */
 (() => {
   const root = document.querySelector("[data-revs]");
   if (!root) return;
-  const track = root.querySelector(".revs__track");
+  const track = root.querySelector(".revs__track"), dots = root.querySelector("[data-revs-dots]");
   const prev = root.querySelector("[data-revs-prev]"), next = root.querySelector("[data-revs-next]");
-  const slides = () => [...track.querySelectorAll(".revs__slide")];
+  const count = () => track.querySelectorAll(".revs__slide").length;
+  const index = () => Math.round(Math.abs(track.scrollLeft) / Math.max(track.clientWidth, 1));
+  const rtl = () => getComputedStyle(track).direction === "rtl";
+  const go = (i) => { i = Math.max(0, Math.min(count() - 1, i)); track.scrollTo({ left: (rtl() ? -1 : 1) * i * track.clientWidth, behavior: "smooth" }); };
+  const drawDots = () => {
+    dots.innerHTML = Array.from({ length: count() }, (_, i) => `<button type="button" aria-label="הודעה ${i + 1} מתוך ${count()}"></button>`).join("");
+    dots.querySelectorAll("button").forEach((b, i) => b.addEventListener("click", () => go(i)));
+  };
   const sync = () => {
-    const max = track.scrollWidth - track.clientWidth;
-    const x = Math.abs(track.scrollLeft);
-    prev.disabled = x < 4;
-    next.disabled = x > max - 4;
-    root.classList.toggle("revs--one", max < 4);
+    const i = index(), n = count();
+    prev.disabled = i <= 0;
+    next.disabled = i >= n - 1;
+    root.classList.toggle("revs--one", n < 2);
+    dots.querySelectorAll("button").forEach((b, k) => b.setAttribute("aria-current", k === i ? "true" : "false"));
   };
-  const step = (dir) => {
-    const w = (slides()[0]?.getBoundingClientRect().width || 300) + 20;
-    const rtl = getComputedStyle(track).direction === "rtl";
-    track.scrollBy({ left: (rtl ? -1 : 1) * dir * w, behavior: "smooth" });
-  };
-  next.addEventListener("click", () => step(1));
-  prev.addEventListener("click", () => step(-1));
+  next.addEventListener("click", () => go(index() + 1));
+  prev.addEventListener("click", () => go(index() - 1));
   track.addEventListener("scroll", () => requestAnimationFrame(sync), { passive: true });
   addEventListener("resize", sync);
-  track.addEventListener("load", sync, true);
-  sync();
+  drawDots(); sync();
   fetch("reviews.php", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(list => {
     if (!Array.isArray(list) || !list.length) return;
-    const now = slides().map(s => s.querySelector("img").getAttribute("src"));
+    const now = [...track.querySelectorAll(".revs__slide img")].map(i => i.getAttribute("src"));
     if (now.join() === list.map(i => i.src).join()) return;
     track.innerHTML = list.map(i => `<figure class="revs__slide"><img src="${i.src}" width="${i.w}" height="${i.h}" alt="צילום מסך של הודעה מתלמידה של שחר" loading="lazy" decoding="async"></figure>`).join("");
-    sync();
+    drawDots(); sync();
   }).catch(() => {});
 })();
