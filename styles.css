@@ -1042,3 +1042,7 @@ body { font: 400 1.125rem/1.7 var(--f-text); }
   .vbox__text { justify-self: end; justify-items: start; max-width: 34ch; }
   .vbox__btn { justify-self: start; }
 }
+/* home course cards: same height in a row, price and buttons pinned to the bottom (Gal, 29/11) */
+.ncard { display: flex; flex-direction: column; align-items: flex-start; height: 100%; }
+.ncard .ticks { margin-bottom: 8px; }
+.ncard__meta { margin-top: auto; }
