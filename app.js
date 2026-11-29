@@ -136,7 +136,7 @@
     const show = (n) => {
       i = (n + list.length) % list.length;
       const b = list[i];
-      fig.src = `assets/img/${b.dataset.lb}-800.webp`;
+      fig.src = b.dataset.lbSrc || `assets/img/${b.dataset.lb}-800.webp`;
       fig.alt = b.querySelector("img")?.alt || "";
       cap.textContent = b.dataset.cap || "";
     };
@@ -332,7 +332,7 @@
     if (!Array.isArray(list) || !list.length) return;
     const now = [...track.querySelectorAll(".revs__slide img")].map(i => i.getAttribute("src"));
     if (now.join() === list.map(i => i.src).join()) return;
-    track.innerHTML = list.map(i => `<figure class="revs__slide"><img src="${i.src}" width="${i.w}" height="${i.h}" alt="${(i.alt || "צילום מסך של הודעה מתלמידה של שחר").replace(/"/g, "&quot;")}" loading="lazy" decoding="async"></figure>`).join("");
+    track.innerHTML = list.map(i => { const a = (i.alt || "צילום מסך של הודעה מתלמידה של שחר").replace(/"/g, "&quot;"); return `<figure class="revs__slide"><button class="revs__open" type="button" data-lb data-lb-src="${i.src}" data-cap="הודעה מתלמידה של שחר" aria-label="הגדלת התמונה: ${a}"><img src="${i.src}" width="${i.w}" height="${i.h}" alt="${a}" loading="lazy" decoding="async"></button></figure>`; }).join("");
     drawDots(); sync();
   }).catch(() => {});
 })();
