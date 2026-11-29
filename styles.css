@@ -1032,3 +1032,13 @@ body { font: 400 1.125rem/1.7 var(--f-text); }
 .revs__note { margin: 0; font-size: .9375rem; color: var(--ink-2); text-align: center; }
 .revs--one .revs__nav { display: none; }
 .voices:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+/* testimonials section: desktop heading | phone | button in one centered row; phone stacked heading, phone, button (Gal, 29/11) */
+.vbox { display: grid; gap: 28px; justify-items: center; text-align: center; grid-template-areas: "text" "phone" "btn"; }
+.vbox__text { grid-area: text; display: grid; gap: 16px; max-width: 46ch; justify-items: center; }
+.vbox .revs { grid-area: phone; }
+.vbox__btn { grid-area: btn; }
+@media (min-width: 1000px) {
+  .vbox { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-areas: "text phone btn"; align-items: center; column-gap: clamp(40px, 5vw, 88px); text-align: start; }
+  .vbox__text { justify-self: end; justify-items: start; max-width: 34ch; }
+  .vbox__btn { justify-self: start; }
+}
