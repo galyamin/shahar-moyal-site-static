@@ -2,6 +2,9 @@
 // Course fit form: sends the lead to Shahar by email (WhatsApp still opens in the browser).
 // SMTP settings live outside the repo and the web root, in ~/mail-config.php of the site user
 // (returns ['host','port','secure','user','pass','from','from_name']). Nothing is stored on the server.
+// The lead also goes to Shahar's RightLeads CRM when ~/rightleads-config.php exists (returns
+// ['url' => 'https://.../api/in/', 'key' => '<site key>']), signed like the WordPress plugin. Either
+// channel reaching her is enough for the visitor to see success.
 
 header('Content-Type: application/json; charset=utf-8');
 header('X-Robots-Tag: noindex');
@@ -46,7 +49,7 @@ $home = function_exists('posix_getpwuid') ? (posix_getpwuid(posix_geteuid())['di
 foreach ([$home . '/mail-config.php', dirname(__DIR__) . '/mail-config.php', __DIR__ . '/.mail-config.php'] as $f) {
     if (is_file($f)) { $cfg = include $f; break; }
 }
-if (!is_array($cfg) || empty($cfg['host'])) out(503, false);
+if (!is_array($cfg) || empty($cfg['host'])) $cfg = null; // no mail settings: the CRM alone may still take it
 
 $tz = new DateTimeZone('Asia/Jerusalem');
 $at = (new DateTime('now', $tz))->format('d/m/Y H:i');
@@ -58,8 +61,27 @@ $body = "פנייה חדשה מטופס הקורסים באתר\n\n"
       . "נשלח בתאריך $at\n"
       . "הפונה התבקשה לשלוח גם הודעת וואטסאפ, ייתכן שכבר קיבלת אותה.\n";
 
-$ok = smtp_send($cfg, TO, 'פנייה חדשה מהאתר: ' . $name, $body);
-out($ok ? 200 : 502, $ok);
+$crm = crm_send($home, ['name' => $name, 'phone' => $tel, 'where' => $where, 'form_name' => 'קורסים באתר', 'page_url' => 'https://' . $host . '/academy.html']);
+$ok = $cfg ? smtp_send($cfg, TO, 'פנייה חדשה מהאתר: ' . $name, $body) : false;
+out($ok || $crm ? 200 : 502, $ok || $crm);
+
+function crm_send(string $home, array $lead): bool {
+    $f = $home . '/rightleads-config.php';
+    if ($home === '' || !is_file($f)) return false;
+    $c = include $f;
+    if (!is_array($c) || empty($c['url']) || empty($c['key'])) return false;
+    $json = json_encode($lead, JSON_UNESCAPED_UNICODE);
+    $ts = (string)time();
+    $sig = 'sha256=' . hash_hmac('sha256', $ts . '.' . $json, $c['key']);
+    $ch = curl_init(rtrim($c['url'], '/') . '/' . rawurlencode($c['key']));
+    curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $json, CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT => 6, CURLOPT_CONNECTTIMEOUT => 3,
+        CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'X-RightLeads-Timestamp: ' . $ts, 'X-RightLeads-Signature: ' . $sig]]);
+    curl_exec($ch);
+    $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+    return $code === 200;
+}
 
 function smtp_send(array $c, string $to, string $subject, string $body): bool {
     $port = (int)($c['port'] ?? 587);
