@@ -1024,3 +1024,4 @@ body { font: 400 1.125rem/1.7 var(--f-text); }
 .revs__btn[data-revs-prev] .ico { transform: scaleX(-1); }
 .revs__btn:disabled { opacity: .35; cursor: default; background: transparent; color: var(--ink); }
 .revs--one .revs__nav { display: none; }
+.voices:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
