@@ -332,7 +332,7 @@
     if (!Array.isArray(list) || !list.length) return;
     const now = [...track.querySelectorAll(".revs__slide img")].map(i => i.getAttribute("src"));
     if (now.join() === list.map(i => i.src).join()) return;
-    track.innerHTML = list.map(i => `<figure class="revs__slide"><img src="${i.src}" width="${i.w}" height="${i.h}" alt="צילום מסך של הודעה מתלמידה של שחר" loading="lazy" decoding="async"></figure>`).join("");
+    track.innerHTML = list.map(i => `<figure class="revs__slide"><img src="${i.src}" width="${i.w}" height="${i.h}" alt="${(i.alt || "צילום מסך של הודעה מתלמידה של שחר").replace(/"/g, "&quot;")}" loading="lazy" decoding="async"></figure>`).join("");
     drawDots(); sync();
   }).catch(() => {});
 })();
