@@ -11,6 +11,9 @@ header('X-Robots-Tag: noindex');
 header('Cache-Control: no-store');
 
 const TO = 'Shaharmoyal25@gmail.com';
+const SITE_HOST = 'shaharmoyal.co.il';
+// Cloudflare's published ranges (cloudflare.com/ips): only these may tell us the visitor's address
+const CF = ['173.245.48.0/20', '103.21.244.0/22', '103.22.200.0/22', '103.31.4.0/22', '141.101.64.0/18', '108.162.192.0/18', '190.93.240.0/20', '188.114.96.0/20', '197.234.240.0/22', '198.41.128.0/17', '162.158.0.0/15', '104.16.0.0/13', '104.24.0.0/14', '172.64.0.0/13', '131.0.72.0/22', '2400:cb00::/32', '2606:4700::/32', '2803:f800::/32', '2405:b500::/32', '2405:8100::/32', '2a06:98c0::/29', '2c0f:f248::/32'];
 const WHERE = ['מתחילה מאפס', 'כבר עובדת בלק ג׳ל', 'כבר בונה', 'רוצה להוסיף פדיקור'];
 
 function out($code, $ok) { http_response_code($code); echo json_encode(['ok' => $ok]); exit; }
@@ -18,7 +21,7 @@ function out($code, $ok) { http_response_code($code); echo json_encode(['ok' => 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') out(405, false);
 
 // same origin only
-$host = $_SERVER['HTTP_HOST'] ?? '';
+$host = SITE_HOST;
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
 if ($origin === '' || parse_url($origin, PHP_URL_HOST) !== $host) out(403, false);
 
@@ -37,7 +40,7 @@ if (mb_strlen($name) < 2 || !preg_match('/^(\+?972|0)5\d{8}$|^0[2-9]\d{7,8}$/', 
     || !in_array($where, WHERE, true)) out(422, false);
 
 // rate limit: 5 leads per address per hour
-$ip = $_SERVER['REMOTE_ADDR'] ?? '';
+$ip = visitor_ip();
 $rl = sys_get_temp_dir() . '/sm-lead-' . hash('sha256', $ip . __DIR__);
 $hits = array_filter(explode(',', (string)@file_get_contents($rl)), fn($t) => $t !== '' && (int)$t > time() - 3600);
 if (count($hits) >= 5) out(429, false);
@@ -65,9 +68,27 @@ $crm = crm_send($home, ['name' => $name, 'phone' => $tel, 'where' => $where, 'fo
 $ok = $cfg ? smtp_send($cfg, TO, 'פנייה חדשה מהאתר: ' . $name, $body) : false;
 out($ok || $crm ? 200 : 502, $ok || $crm);
 
+function visitor_ip(): string {
+    $ip = $_SERVER['REMOTE_ADDR'] ?? '';
+    $cf = $_SERVER['HTTP_CF_CONNECTING_IP'] ?? '';
+    if (!filter_var($cf, FILTER_VALIDATE_IP)) return $ip;
+    $b = @inet_pton($ip);
+    if ($b === false) return $ip;
+    foreach (CF as $range) {
+        [$net, $bits] = explode('/', $range);
+        $n = inet_pton($net);
+        if (strlen($n) !== strlen($b)) continue;
+        $full = intdiv((int)$bits, 8);
+        $rest = (int)$bits % 8;
+        if (substr($n, 0, $full) !== substr($b, 0, $full)) continue;
+        if ($rest === 0 || ((ord($n[$full]) ^ ord($b[$full])) & (0xFF << (8 - $rest)) & 0xFF) === 0) return $cf;
+    }
+    return $ip;
+}
+
 function crm_send(string $home, array $lead): bool {
     $c = null;
-    foreach ([$home . '/rightleads-config.php', __DIR__ . '/.rightleads-config.php'] as $f) {
+    foreach ([$home . '/rightleads-config.php', __DIR__ . '/.rightleads-config.php', __DIR__ . '/rightleads-config.php'] as $f) {
         if (is_file($f)) { $c = include $f; break; }
     }
     if (!is_array($c) || empty($c['url']) || empty($c['key'])) return false;
@@ -102,7 +123,7 @@ function smtp_send(array $c, string $to, string $subject, string $body): bool {
         $r = $read();
         return in_array(substr($r, 0, 3), (array)$want, true);
     };
-    $me = $_SERVER['HTTP_HOST'] ?? 'localhost';
+    $me = SITE_HOST;
     if (!$cmd(null, '220') || !$cmd("EHLO $me", '250')) return false;
     if ($secure === 'tls') {
         if (!$cmd('STARTTLS', '220')) return false;
