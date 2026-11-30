@@ -5,6 +5,7 @@ RewriteEngine On
 RewriteCond %{REQUEST_URI} !^/\.well-known/
 RewriteCond %{HTTP_HOST} ^(www\.shaharmoyal\.co\.il|shahar-moyal\.1wp\.site)$ [NC]
 RewriteRule ^(.*)$ https://shaharmoyal.co.il/$1 [R=301,L]
+RewriteRule (^|/)\.?(mail|rightleads)-config\.php$ - [F,L,NC]
 RewriteRule ^404\.html$ /404.php [L]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d

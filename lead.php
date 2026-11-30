@@ -2,7 +2,7 @@
 // Course fit form: sends the lead to Shahar by email (WhatsApp still opens in the browser).
 // SMTP settings live outside the repo and the web root, in ~/mail-config.php of the site user
 // (returns ['host','port','secure','user','pass','from','from_name']). Nothing is stored on the server.
-// The lead also goes to Shahar's RightLeads CRM when ~/rightleads-config.php exists (returns
+// The lead also goes to Shahar's RightLeads CRM when ~/rightleads-config.php (or .rightleads-config.php here, git-ignored and blocked in .htaccess) exists (returns
 // ['url' => 'https://.../api/in/', 'key' => '<site key>']), signed like the WordPress plugin. Either
 // channel reaching her is enough for the visitor to see success.
 
@@ -66,9 +66,10 @@ $ok = $cfg ? smtp_send($cfg, TO, 'פנייה חדשה מהאתר: ' . $name, $bo
 out($ok || $crm ? 200 : 502, $ok || $crm);
 
 function crm_send(string $home, array $lead): bool {
-    $f = $home . '/rightleads-config.php';
-    if ($home === '' || !is_file($f)) return false;
-    $c = include $f;
+    $c = null;
+    foreach ([$home . '/rightleads-config.php', __DIR__ . '/.rightleads-config.php'] as $f) {
+        if (is_file($f)) { $c = include $f; break; }
+    }
     if (!is_array($c) || empty($c['url']) || empty($c['key'])) return false;
     $json = json_encode($lead, JSON_UNESCAPED_UNICODE);
     $ts = (string)time();
