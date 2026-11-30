@@ -8,7 +8,7 @@
   const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
   window.smReady = true;
 
-  /* privacy choice: Google Analytics loads only after she approves; any later change is made from the privacy page */
+  /* privacy choice: Google Analytics loads only after she approves */
   const GA = "G-1T73VZPZ9K", consent = $("[data-consent]"), root = document.documentElement;
   let gaOn = false;
   function gtag() { window.dataLayer.push(arguments); }
@@ -25,18 +25,13 @@
     document.head.append(s);
   };
   const showConsent = (on) => { if (consent) { consent.hidden = !on; root.classList.toggle("has-consent", on); } };
-  const choose = (ok) => {
-    store.set("sm-consent-2", { ok: ok ? 1 : 0, at: new Date().toISOString().slice(0, 10) });
-    showConsent(false);
-    if (ok) { window["ga-disable-" + GA] = false; startGa(); return; }
-    window["ga-disable-" + GA] = true; gaOn = false;
-    document.cookie.split(";").map((c) => c.split("=")[0].trim()).filter((n) => /^_ga/.test(n)).forEach((n) => ["", "; domain=.shaharmoyal.co.il"].forEach((dm) => { document.cookie = n + "=; max-age=0; path=/" + dm; }));
-  };
   const choice = store.get("sm-consent-2", null);
   if (choice?.ok) startGa(); else if (!choice) showConsent(true);
-  $("[data-consent-ok]")?.addEventListener("click", () => choose(true));
-  $("[data-consent-no]")?.addEventListener("click", () => choose(false));
-  $("[data-consent-open]")?.addEventListener("click", () => { showConsent(true); $("[data-consent-ok]").focus(); });
+  $("[data-consent-ok]")?.addEventListener("click", () => {
+    store.set("sm-consent-2", { ok: 1, at: new Date().toISOString().slice(0, 10) });
+    showConsent(false);
+    startGa();
+  });
   document.addEventListener("click", (e) => {
     const h = e.target.closest?.("a[href]")?.href || "";
     if (/wa\.me|api\.whatsapp/.test(h)) track("whatsapp_click");
