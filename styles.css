@@ -1065,3 +1065,7 @@ body { font: 400 1.125rem/1.7 var(--f-text); }
 .ncard .go .btn { white-space: nowrap; padding-inline: 16px; }
 .ncard .go .btn--light { background: transparent; border-color: rgba(247,241,232,.45); color: var(--on-dark); }
 .ncard .go .btn--light:hover, .ncard .go .btn--light:focus-visible { background: rgba(247,241,232,.1); border-color: var(--on-dark); color: var(--on-dark); }
+
+/* privacy choice: two equal buttons */
+.consent__acts { display: flex; flex-wrap: wrap; gap: 8px; grid-column: 1 / -1; }
+.consent__no { background: transparent; color: #fff; }
