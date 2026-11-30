@@ -348,7 +348,7 @@
   track.addEventListener("scroll", () => requestAnimationFrame(sync), { passive: true });
   addEventListener("resize", sync);
   drawDots(); sync();
-  fetch("reviews.php", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(list => {
+  fetch("reviews.php?v=20261130-3", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(list => {
     if (!Array.isArray(list) || !list.length) return;
     const now = [...track.querySelectorAll(".revs__slide img")].map(i => i.getAttribute("src"));
     if (now.join() === list.map(i => i.src).join()) return;
