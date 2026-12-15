@@ -679,7 +679,7 @@ body { font: 400 1.125rem/1.7 var(--f-text); }
 .price, .course__n, .finder__name, .peek__names, .pickcard b, .spec dd, .opt b, .road__k, .visitbar__sum, .cert__name { font-family: var(--f-latin); }
 .price { font-size: 1.5rem; font-weight: 500; }
 .svc .price { font-size: 1.625rem; }
-.course__n { font-weight: 400; font-size: clamp(2.6rem, 1.6rem + 4.2vw, 4.6rem); }
+.course__n { font-weight: 400; font-size: clamp(2.1rem, 1.2rem + 4.2vw, 4.6rem); }
 .spec dd { font-size: 1.75rem; }
 .road__k { color: var(--ink); }
 .btn, .chip, .tag, .opt, .field input, .field select, .skip, .dock, .dock a, .visitbar, .dots li, .voice, .world, .course, .syl__box, .finder__card, .leadform, .essay, .vows li, .facts, .pickcard, .pickcard img, .reds .tile__b, .lb__fig img, .cert__paper, .sv__stage { border-radius: 0; }
@@ -782,7 +782,7 @@ body { font: 400 1.125rem/1.7 var(--f-text); }
 .ncards > div { scroll-margin-top: calc(var(--bar) + 20px); display: grid; }
 .ncard { border: 1px solid var(--line-dark); padding: clamp(22px, 2.6vw, 36px); display: grid; gap: 14px; align-content: start; justify-items: start; }
 .ncard .tag { background: var(--oxblood-2); color: var(--on-dark); }
-.ncard .course__n { color: var(--on-dark); font-size: clamp(2.4rem, 1.6rem + 2.6vw, 3.6rem); }
+.ncard .course__n { color: var(--on-dark); font-size: clamp(2.1rem, 1.6rem + 2.6vw, 3.6rem); }
 .ncard .course__sub { color: var(--on-dark); }
 .ncard__who { font: 300 1.1875rem/1.5 var(--f-display); color: var(--on-dark); }
 .ncard__meta { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; width: 100%; padding-top: 14px; border-top: 1px solid var(--line-dark); margin-top: auto; }
