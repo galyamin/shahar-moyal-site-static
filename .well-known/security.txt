@@ -1,0 +1,5 @@
+Contact: tel:+972-50-911-0414
+Contact: https://shaharmoyal.co.il/accessibility.html
+Expires: 2027-12-17T00:00:00Z
+Preferred-Languages: he, en
+Canonical: https://shaharmoyal.co.il/.well-known/security.txt
